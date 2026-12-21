@@ -179,8 +179,13 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
 .banner img{width:100%;height:100%;object-fit:cover;display:block}
 .banner .bt{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:26%;text-align:center;color:#7a1010;font-family:"Noto Serif","Times New Roman",serif}
 .banner .bt small{display:block;font-size:13px;letter-spacing:3px;color:#9a6a12}
-.banner .bt h2{margin:6px 0;font-size:25px;line-height:1.25;letter-spacing:1px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.banner .bt h2{margin:4px 0;font-size:25px;line-height:1.2;letter-spacing:1px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .banner .bt p{margin:0;font-size:12.5px;font-style:italic;color:#6b4a1a}
+.banner-clock{margin-top:7px;padding-top:6px;border-top:1px solid rgba(154,106,18,.35);font-family:"Be Vietnam Pro",sans-serif;color:#6b3c16}
+.banner-clock .time{font-size:22px;font-weight:700;line-height:1.1;letter-spacing:2px;color:#8e1b1b;font-variant-numeric:tabular-nums}
+.banner-clock .dates{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;font-size:9.5px;line-height:1.25}
+.banner-clock .dates span{display:block;color:#9a6a12;font-size:8px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.banner-clock .dates b{display:block;margin-top:1px;color:#5d3215;font-size:10px;white-space:nowrap}
 .sect{position:absolute;font-family:"Noto Serif","Times New Roman",serif}
 .sect small{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:18px;font-weight:600;letter-spacing:2.5px;color:#9a7a55;text-transform:uppercase}
 .sect h3{margin:3px 0 0;font-size:36px;line-height:1.15;color:#7a1414}
@@ -293,7 +298,15 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
     <svg id="lines"></svg>
     <div class="banner" id="banner">
       <img src="hoanh_phi.jpg" alt="Hoành phi">
-      <div class="bt"><small>✦ TÔN TỔ KÍNH TÔNG ✦</small><h2 id="bannerTitle">GIA PHẢ DÒNG TỘC</h2><p>Uống nước nhớ nguồn</p></div>
+      <div class="bt"><small>✦ TÔN TỔ KÍNH TÔNG ✦</small><h2 id="bannerTitle">GIA PHẢ DÒNG TỘC</h2><p>Uống nước nhớ nguồn</p>
+        <div class="banner-clock" aria-label="Ngày giờ hiện tại">
+          <div class="time" id="bannerClock">--:--:--</div>
+          <div class="dates">
+            <div><span>Dương lịch</span><b id="bannerSolar">--/--/----</b></div>
+            <div><span>Âm lịch</span><b id="bannerLunar">--/--/----</b></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="sect" id="sect"><small>Dòng chảy huyết mạch</small><h3>Sơ đồ phả hệ</h3><span class="note">Đường nối thể hiện nhánh truyền đời · ★ con trưởng / đích tôn</span></div>
     <div id="genLabels"></div>
@@ -426,6 +439,23 @@ function lunar2solar(ld,lm,ly,tz=7){let a11,b11;if(lm<11){a11=month11(ly-1,tz);b
   const k=INT(0.5+(a11-2415021.076998695)/29.530588853);let off=lm-11;if(off<0)off+=12;
   if(b11-a11>365){const lo=leapOffset(a11,tz);if(off>=lo)off+=1}
   return jdToDate(newMoon(k+off,tz)+ld-1)}
+function solar2lunar(dd,mm,yy,tz=7){
+  const dayNumber=jdFromDate(dd,mm,yy);let k=INT((dayNumber-2415021.076998695)/29.530588853);
+  let monthStart=newMoon(k+1,tz);if(monthStart>dayNumber)monthStart=newMoon(k,tz);
+  let a11=month11(yy,tz),b11=a11,lunarYear;
+  if(a11>=monthStart){lunarYear=yy;a11=month11(yy-1,tz)}else{lunarYear=yy+1;b11=month11(yy+1,tz)}
+  const lunarDay=dayNumber-monthStart+1,diff=INT((monthStart-a11)/29);let lunarLeap=0,lunarMonth=diff+11;
+  if(b11-a11>365){const leapDiff=leapOffset(a11,tz);if(diff>=leapDiff){lunarMonth=diff+10;if(diff===leapDiff)lunarLeap=1}}
+  if(lunarMonth>12)lunarMonth-=12;if(lunarMonth>=11&&diff<4)lunarYear-=1;
+  return[lunarDay,lunarMonth,lunarYear,lunarLeap]
+}
+const pad2=n=>String(n).padStart(2,'0');
+function updateBannerClock(){
+  const now=new Date(),lunar=solar2lunar(now.getDate(),now.getMonth()+1,now.getFullYear());
+  document.getElementById('bannerClock').textContent=[now.getHours(),now.getMinutes(),now.getSeconds()].map(pad2).join(':');
+  document.getElementById('bannerSolar').textContent=`${pad2(now.getDate())}/${pad2(now.getMonth()+1)}/${now.getFullYear()}`;
+  document.getElementById('bannerLunar').textContent=`${pad2(lunar[0])}/${pad2(lunar[1])}/${lunar[2]}${lunar[3]?' N':''}`;
+}
 function nextGio(gio){
   const m=/^(\d{1,2})\s*\/\s*(\d{1,2})/.exec(gio||'');if(!m)return null;
   const ld=+m[1],lm=+m[2];const today=new Date();today.setHours(0,0,0,0);
@@ -774,7 +804,7 @@ res.addEventListener('click',e=>{const d=e.target.closest('[data-id]');if(!d)ret
 q.addEventListener('blur',()=>setTimeout(()=>res.style.display='none',200));
 
 /* =================== KHỞI ĐỘNG =================== */
-load();syncChips();render();applyView();requestAnimationFrame(fit);
+load();syncChips();render();updateBannerClock();setInterval(updateBannerClock,1000);applyView();requestAnimationFrame(fit);
 let userMoved=false;vp.addEventListener('pointerdown',()=>userMoved=true);vp.addEventListener('wheel',()=>userMoved=true);
 window.addEventListener('resize',()=>{if(!userMoved)fit()});
 </script>
