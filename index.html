@@ -236,6 +236,13 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
 .card.root .flw{position:absolute;left:12px;top:12px}
 .card.root .toggle{border-color:#d9a521;color:#7a1414;background:#fff3cf}
 .zoombox{border:1px solid #e6d5b5;border-radius:10px;background:#fffdf7}
+.music-player{position:absolute;left:140px;bottom:18px;z-index:12;display:flex;align-items:center;gap:6px;max-width:min(560px,calc(100% - 300px));padding:7px 9px;border:1px solid #d5b067;border-radius:11px;background:rgba(255,252,239,.96);box-shadow:0 4px 16px rgba(75,35,4,.2);font-family:"Be Vietnam Pro",sans-serif}
+.music-player button{width:34px;height:34px;flex:none;border:1px solid #dfc38e;border-radius:8px;background:#fffaf0;color:#771514;font-size:16px}
+.music-player button:hover,.music-player button.active{background:#8e1b1b;color:#ffe39a;border-color:#8e1b1b}
+.music-meta{min-width:150px;max-width:220px;line-height:1.15;overflow:hidden}.music-meta b,.music-meta small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.music-meta b{font-family:"Noto Serif",serif;color:#691211;font-size:12px}.music-meta small{margin-top:3px;color:#826a4d;font-size:9.5px}
+.music-volume{width:90px;accent-color:#8e1b1b}
+@media (max-width:980px){.music-player{left:12px;max-width:calc(100% - 150px)}.music-meta{min-width:110px}.music-volume{display:none}}
+@media (max-width:600px){.music-meta{display:none}.music-player{max-width:none}}
 @media (max-width:760px){.ttl h1{font-size:20px}.hint span:last-child{display:none}}
 @media print{.toolbar{display:none!important}}
 @media print{
@@ -319,6 +326,16 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
     <div class="sect" id="sect"><small>Dòng chảy huyết mạch</small><h3>Sơ đồ phả hệ</h3><span class="note">Đường nối thể hiện nhánh truyền đời · ★ con trưởng / đích tôn</span></div>
     <div id="genLabels"></div>
     <div id="cards"></div>
+  </div>
+  <div class="music-player" id="musicPlayer" aria-label="Trình phát nhạc nền">
+    <audio id="bgMusic" preload="metadata"></audio>
+    <button id="musicPrev" title="Bài trước">⏮</button>
+    <button id="musicPlay" title="Phát nhạc">♫</button>
+    <button id="musicNext" title="Bài tiếp theo">⏭</button>
+    <div class="music-meta"><b id="musicTitle">Peaceful</b><small id="musicArtist">Tamlin Lollis Love</small></div>
+    <input class="music-volume" id="musicVolume" type="range" min="0" max="1" step="0.05" value="0.25" title="Âm lượng">
+    <button id="musicLoop" class="active" title="Lặp danh sách">↻</button>
+    <button id="musicInfo" title="Nguồn và giấy phép">ⓘ</button>
   </div>
   <div class="zoombox">
     <button id="zIn" title="Phóng to">＋</button>
@@ -698,6 +715,28 @@ function closeModal(){document.getElementById('modal').classList.remove('open')}
 document.getElementById('mClose').onclick=closeModal;
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+
+/* =================== NHẠC NỀN =================== */
+const MUSIC_TRACKS=[
+  {title:'Peaceful',artist:'Tamlin Lollis Love',url:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Peaceful.ogg',source:'https://commons.wikimedia.org/wiki/File:Peaceful.ogg',license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/'},
+  {title:'Art of Silence V2',artist:'Uniq',url:'https://commons.wikimedia.org/wiki/Special:Redirect/file/Uniq_-_Art_Of_Silence_V2.ogg',source:'https://commons.wikimedia.org/wiki/File:Uniq_-_Art_Of_Silence_V2.ogg',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/'}
+];
+const music=document.getElementById('bgMusic'),musicPlay=document.getElementById('musicPlay'),musicLoop=document.getElementById('musicLoop');
+let musicIndex=Math.max(0,Math.min(MUSIC_TRACKS.length-1,+(localStorage.getItem('giaPhaMusicIndex')||0)));
+let musicWanted=localStorage.getItem('giaPhaMusicOn')==='1',musicRepeat=localStorage.getItem('giaPhaMusicRepeat')!=='0';
+music.volume=Math.max(0,Math.min(1,+(localStorage.getItem('giaPhaMusicVolume')||.25)));
+document.getElementById('musicVolume').value=music.volume;musicLoop.classList.toggle('active',musicRepeat);
+function loadMusic(play=false){const t=MUSIC_TRACKS[musicIndex];music.src=t.url;document.getElementById('musicTitle').textContent=t.title;document.getElementById('musicArtist').textContent=t.artist;localStorage.setItem('giaPhaMusicIndex',musicIndex);if(play)music.play().catch(()=>{})}
+function syncMusicButton(){const playing=!music.paused;musicPlay.textContent=playing?'❚❚':'♫';musicPlay.title=playing?'Tạm dừng':'Phát nhạc';musicPlay.classList.toggle('active',playing)}
+function changeMusic(step){musicIndex=(musicIndex+step+MUSIC_TRACKS.length)%MUSIC_TRACKS.length;loadMusic(musicWanted)}
+musicPlay.onclick=()=>{if(music.paused){musicWanted=true;music.play().catch(()=>toast('Hãy bấm phát lại để nghe nhạc'))}else{musicWanted=false;music.pause()}localStorage.setItem('giaPhaMusicOn',musicWanted?'1':'0')};
+document.getElementById('musicPrev').onclick=()=>changeMusic(-1);document.getElementById('musicNext').onclick=()=>changeMusic(1);
+document.getElementById('musicVolume').oninput=e=>{music.volume=+e.target.value;localStorage.setItem('giaPhaMusicVolume',music.volume)};
+musicLoop.onclick=()=>{musicRepeat=!musicRepeat;musicLoop.classList.toggle('active',musicRepeat);localStorage.setItem('giaPhaMusicRepeat',musicRepeat?'1':'0');toast(musicRepeat?'Đã bật lặp danh sách':'Đã tắt lặp danh sách')};
+music.onplay=syncMusicButton;music.onpause=syncMusicButton;music.onended=()=>{if(musicRepeat)changeMusic(1);else{musicWanted=false;localStorage.setItem('giaPhaMusicOn','0');syncMusicButton()}};
+document.getElementById('musicInfo').onclick=()=>openModal('Nhạc nền – nguồn và giấy phép',`<table class="t"><thead><tr><th>Bản nhạc</th><th>Tác giả</th><th>Giấy phép</th></tr></thead><tbody>${MUSIC_TRACKS.map(t=>`<tr><td><a href="${t.source}" target="_blank" rel="noopener">${t.title}</a></td><td>${t.artist}</td><td><a href="${t.licenseUrl}" target="_blank" rel="noopener">${t.license}</a></td></tr>`).join('')}</tbody></table><p style="font-size:12px;color:#7a6a5c">Các tệp âm thanh được phát trực tiếp từ Wikimedia Commons; không chỉnh sửa nội dung.</p>`);
+loadMusic(false);syncMusicButton();
+if(musicWanted)document.addEventListener('pointerdown',()=>music.play().catch(()=>{}),{once:true});
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function download(name,text,type){
   if(!IN_FRAME){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
