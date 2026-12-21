@@ -512,7 +512,8 @@ function render(){
   layoutBox={w:W+40,h:y+40};
   // băng rôn + tiêu đề mục + nhãn đời
   const bn=document.getElementById('banner');
-  bn.style.width=BANNER_W+'px';bn.style.height=BANNER_H+'px';bn.style.left=((W+40)/2-BANNER_W/2)+'px';bn.style.top='30px';
+  // Hoành phi phủ toàn bộ chiều ngang khung gia phả và zoom cùng #world.
+  bn.style.width=(W+40)+'px';bn.style.height=BANNER_H+'px';bn.style.left='0';bn.style.top='30px';
   const sc=document.getElementById('sect');sc.style.left='30px';sc.style.top=(30+BANNER_H+40)+'px';sc.style.width=(W-30)+'px';
   document.getElementById('genLabels').innerHTML=Object.keys(rowY).map(g=>
     `<div class="genrow" style="top:${rowY[g]-VGAP/2+6}px;width:${W}px"></div><div class="genlbl" style="top:${rowY[g]+8}px">ĐỜI ${g}</div>`).join('');
