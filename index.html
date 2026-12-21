@@ -179,9 +179,17 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
 .couplet span{display:flex;flex:1;width:100%;min-height:0;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
 .couplet-left{left:12px}.couplet-right{right:12px}
 @media (max-width:980px){.couplet{display:none}}
-.banner{position:absolute;left:calc(clamp(82px,7vw,112px) + 24px);right:calc(clamp(82px,7vw,112px) + 24px);top:16px;height:clamp(220px,34vh,330px);z-index:8;padding:0;border:0;outline:0;background:#5e0d0d;display:block;overflow:hidden;border-radius:6px;box-shadow:0 0 0 2px #d9a521,0 0 0 7px rgba(251,245,232,.92),0 0 0 8px #d9b26a,0 12px 30px rgba(80,20,0,.25);pointer-events:none}
-.banner img{width:100%;height:100%;object-fit:fill;display:block}
-@media (max-width:980px){.banner{left:12px;right:12px;height:clamp(160px,28vh,240px)}}
+.banner{position:absolute;left:calc(clamp(82px,7vw,112px) + 24px);right:calc(clamp(82px,7vw,112px) + 24px);top:18px;width:auto;height:auto;aspect-ratio:10/1;transform:none;z-index:8;padding:0;border:2px solid #c9952e;outline:1px solid #5b1809;outline-offset:2px;background:#74110d;display:block;overflow:hidden;border-radius:2px;box-shadow:0 0 0 4px rgba(251,245,232,.86),0 0 0 6px #9a661c,0 10px 24px rgba(80,20,0,.3);pointer-events:none}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.banner-copy{position:absolute;left:50%;top:50%;width:48%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#85120d;font-family:"Noto Serif","Times New Roman",serif;font-weight:700;line-height:1;white-space:nowrap;text-align:center;text-shadow:0 1px 0 rgba(255,248,211,.85)}
+.banner-copy small{font-size:clamp(5px,.72vw,11px);letter-spacing:.08em}
+.banner-copy strong{font-size:clamp(7px,1.45vw,22px);letter-spacing:.01em}
+.banner-copy span{font-size:clamp(5px,.78vw,12px)}
+@media (max-width:980px){.banner{left:14px;right:14px;top:14px;width:auto;height:auto}}
+@media (max-width:760px){
+  .banner{left:10px;right:10px;top:10px;width:auto;height:auto;aspect-ratio:8/1;border-width:1px;box-shadow:0 0 0 3px rgba(251,245,232,.9),0 0 0 4px #9a661c,0 7px 16px rgba(80,20,0,.25)}
+  .banner-copy{width:50%;gap:0}
+}
 .banner .bt{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:34%;text-align:center;color:#6f0d0d;font-family:"Noto Serif","Times New Roman",serif;text-shadow:0 1px 0 #fff7d7,0 0 8px rgba(255,238,170,.8)}
 .banner .bt small{display:block;font-size:22px;font-weight:700;letter-spacing:4px;color:#8a5709}
 .banner .bt h2{margin:7px 0;font-size:48px;font-weight:700;line-height:1.15;letter-spacing:1.5px;color:#790f0f;text-shadow:0 2px 0 #fff5cf,0 0 10px rgba(255,226,121,.95),1px 1px 2px rgba(72,22,0,.35)}
@@ -320,7 +328,12 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
     <span>TÔNG</span><span>CÔNG</span><span>DIỄN</span><span>KHÁNH</span><span>VẠN</span><span>NIÊN</span><span>TRƯỜNG</span>
   </aside>
   <div class="banner" id="banner">
-    <img src="hoanh_phi-gpt.png" alt="Hoành phi Gia phả dòng tộc họ Phạm">
+    <img src="hoanh_phi-thap.png" alt="Hoành phi Gia phả dòng tộc họ Phạm">
+    <div class="banner-copy" aria-hidden="true">
+      <small>TÔN TỔ KÍNH TÔNG</small>
+      <strong>GIA PHẢ DÒNG TỘC HỌ PHẠM</strong>
+      <span>UỐNG NƯỚC NHỚ NGUỒN</span>
+    </div>
   </div>
   <div id="world">
     <svg id="lines"></svg>
