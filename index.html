@@ -179,8 +179,9 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
 .couplet span{display:flex;flex:1;width:100%;min-height:0;align-items:center;justify-content:center;line-height:1;white-space:nowrap}
 .couplet-left{left:12px}.couplet-right{right:12px}
 @media (max-width:980px){.couplet{display:none}}
-.banner{position:absolute;padding:0;border:0;outline:0;background:#5e0d0d;display:block;overflow:hidden;border-radius:6px;box-shadow:0 0 0 2px #d9a521,0 0 0 7px #fbf5e8,0 0 0 8px #d9b26a,0 12px 30px rgba(80,20,0,.25)}
-.banner img{width:100%;height:100%;object-fit:contain;display:block}
+.banner{position:absolute;left:calc(clamp(82px,7vw,112px) + 24px);right:calc(clamp(82px,7vw,112px) + 24px);top:16px;height:clamp(220px,34vh,330px);z-index:8;padding:0;border:0;outline:0;background:#5e0d0d;display:block;overflow:hidden;border-radius:6px;box-shadow:0 0 0 2px #d9a521,0 0 0 7px rgba(251,245,232,.92),0 0 0 8px #d9b26a,0 12px 30px rgba(80,20,0,.25);pointer-events:none}
+.banner img{width:100%;height:100%;object-fit:fill;display:block}
+@media (max-width:980px){.banner{left:12px;right:12px;height:clamp(160px,28vh,240px)}}
 .banner .bt{position:absolute;left:50%;top:49%;transform:translate(-50%,-50%);width:34%;text-align:center;color:#6f0d0d;font-family:"Noto Serif","Times New Roman",serif;text-shadow:0 1px 0 #fff7d7,0 0 8px rgba(255,238,170,.8)}
 .banner .bt small{display:block;font-size:22px;font-weight:700;letter-spacing:4px;color:#8a5709}
 .banner .bt h2{margin:7px 0;font-size:48px;font-weight:700;line-height:1.15;letter-spacing:1.5px;color:#790f0f;text-shadow:0 2px 0 #fff5cf,0 0 10px rgba(255,226,121,.95),1px 1px 2px rgba(72,22,0,.35)}
@@ -318,11 +319,11 @@ header{background:linear-gradient(120deg,#5e0d0d 0%,#861a1a 55%,#6a0f0f 100%);pa
   <aside class="couplet couplet-right" aria-label="Câu đối phải: Tông công diễn khánh vạn niên trường">
     <span>TÔNG</span><span>CÔNG</span><span>DIỄN</span><span>KHÁNH</span><span>VẠN</span><span>NIÊN</span><span>TRƯỜNG</span>
   </aside>
+  <div class="banner" id="banner">
+    <img src="hoanh_phi-gpt.png" alt="Hoành phi Gia phả dòng tộc họ Phạm">
+  </div>
   <div id="world">
     <svg id="lines"></svg>
-    <div class="banner" id="banner">
-      <img src="hoanh_phi-gpt.png" alt="Hoành phi Gia phả dòng tộc họ Phạm">
-    </div>
     <div class="sect" id="sect"><small>Dòng chảy huyết mạch</small><h3>Sơ đồ phả hệ</h3><span class="note">Đường nối thể hiện nhánh truyền đời · ★ con trưởng / đích tôn</span></div>
     <div id="genLabels"></div>
     <div id="cards"></div>
@@ -491,7 +492,7 @@ function nextGio(gio){
 const fmtD=d=>d.toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 
 /* =================== VẼ CÂY =================== */
-const CW=224,CW_ROOT=310,GAP=22,VGAP=70,BANNER_W=1050,BANNER_H=525,GEN_COL_W=230,LEFT=GEN_COL_W+40,TOP=30+BANNER_H+160;
+const CW=224,CW_ROOT=310,GAP=22,VGAP=70,MIN_LAYOUT_W=1050,GEN_COL_W=230,LEFT=GEN_COL_W+40,TOP=150;
 const cw=p=>p.fatherId?CW:CW_ROOT;
 const vp=document.getElementById('viewport'),world=document.getElementById('world'),cardsEl=document.getElementById('cards'),svg=document.getElementById('lines');
 let view={x:0,y:0,s:1},layoutBox={w:1000,h:800};
@@ -533,17 +534,11 @@ function render(){
     p._y=rowY[p._g];
   }
   let x=LEFT;rs.forEach(r=>{place(r,x);x+=r._sw+GAP*4});
-  let W=Math.max(x,BANNER_W+80);
+  let W=Math.max(x,MIN_LAYOUT_W+80);
   if(x<W){const sh=(W-x)/2;nodes.forEach(n=>n._x+=sh)}   // căn giữa cây khi hẹp hơn băng rôn
-  // Ảnh GPT có tỷ lệ 3:1. Dời toàn bộ cây theo chiều cao thực để ảnh luôn nét, không bị kéo méo hoặc cắt.
-  const bannerH=(W+40)/3,shiftY=bannerH-BANNER_H;
-  Object.keys(rowY).forEach(g=>rowY[g]+=shiftY);nodes.forEach(n=>n._y+=shiftY);y+=shiftY;
   layoutBox={w:W+40,h:y+40};
-  // băng rôn + tiêu đề mục + nhãn đời
-  const bn=document.getElementById('banner');
-  // Hoành phi phủ toàn bộ chiều ngang khung gia phả và zoom cùng #world.
-  bn.style.width=(W+40)+'px';bn.style.height=bannerH+'px';bn.style.left='0';bn.style.top='30px';
-  const sc=document.getElementById('sect');sc.style.left='30px';sc.style.top=(30+bannerH+40)+'px';sc.style.width=(W-30)+'px';
+  // Tiêu đề mục + nhãn đời; hoành phi nằm cố định ngoài #world.
+  const sc=document.getElementById('sect');sc.style.left='30px';sc.style.top='30px';sc.style.width=(W-30)+'px';
   document.getElementById('genLabels').innerHTML=Object.keys(rowY).map(g=>
     `<div class="genrow" style="left:${GEN_COL_W}px;top:${rowY[g]-VGAP/2+6}px;width:${Math.max(0,W-GEN_COL_W)}px"></div><div class="genlbl" style="top:${rowY[g]+8}px">ĐỜI ${g}</div>`).join('');
   document.getElementById('showInfo').innerHTML=`Đang hiển thị <b>${nodes.length}</b> thẻ · ${Object.keys(rowY).length} đời trên sơ đồ.`;
@@ -600,7 +595,7 @@ function updateStats(){
 /* =================== PAN / ZOOM =================== */
 function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`;document.getElementById('zVal').textContent=Math.round(view.s*100)+'%'}
 function zoomAt(f,cx,cy){const ns=Math.min(3,Math.max(0.08,view.s*f));const k=ns/view.s;view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.s=ns;applyView()}
-function fit(){const r=vp.getBoundingClientRect();if(r.width<50||r.height<50){setTimeout(fit,150);return}const s=Math.min(r.width/layoutBox.w,r.height/layoutBox.h,1.2);view.s=s;view.x=(r.width-layoutBox.w*s)/2;view.y=10;applyView()}
+function fit(){const r=vp.getBoundingClientRect();if(r.width<50||r.height<50){setTimeout(fit,150);return}const bn=document.getElementById('banner'),top=Math.min(r.height*.62,bn.offsetTop+bn.offsetHeight+26),availH=Math.max(100,r.height-top);const s=Math.min(r.width/layoutBox.w,availH/layoutBox.h,1.2);view.s=s;view.x=(r.width-layoutBox.w*s)/2;view.y=top;applyView()}
 function centerOn(id){const el=document.getElementById('c_'+id);if(!el)return;const r=vp.getBoundingClientRect();
   if(view.s<0.7)view.s=0.9;view.x=r.width/2-(parseFloat(el.style.left)+el.offsetWidth/2)*view.s;view.y=r.height/2-(parseFloat(el.style.top)+40)*view.s;
   world.style.transition='transform .4s';applyView();setTimeout(()=>world.style.transition='',450);
