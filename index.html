@@ -474,7 +474,7 @@ function nextGio(gio){
 const fmtD=d=>d.toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
 
 /* =================== VẼ CÂY =================== */
-const CW=224,CW_ROOT=310,GAP=22,VGAP=70,BANNER_W=1050,BANNER_H=525,LEFT=140,TOP=30+BANNER_H+160;
+const CW=224,CW_ROOT=310,GAP=22,VGAP=70,BANNER_W=1050,BANNER_H=525,GEN_COL_W=230,LEFT=GEN_COL_W+40,TOP=30+BANNER_H+160;
 const cw=p=>p.fatherId?CW:CW_ROOT;
 const vp=document.getElementById('viewport'),world=document.getElementById('world'),cardsEl=document.getElementById('cards'),svg=document.getElementById('lines');
 let view={x:0,y:0,s:1},layoutBox={w:1000,h:800};
@@ -528,7 +528,7 @@ function render(){
   bn.style.width=(W+40)+'px';bn.style.height=bannerH+'px';bn.style.left='0';bn.style.top='30px';
   const sc=document.getElementById('sect');sc.style.left='30px';sc.style.top=(30+bannerH+40)+'px';sc.style.width=(W-30)+'px';
   document.getElementById('genLabels').innerHTML=Object.keys(rowY).map(g=>
-    `<div class="genrow" style="top:${rowY[g]-VGAP/2+6}px;width:${W}px"></div><div class="genlbl" style="top:${rowY[g]+8}px">ĐỜI ${g}</div>`).join('');
+    `<div class="genrow" style="left:${GEN_COL_W}px;top:${rowY[g]-VGAP/2+6}px;width:${Math.max(0,W-GEN_COL_W)}px"></div><div class="genlbl" style="top:${rowY[g]+8}px">ĐỜI ${g}</div>`).join('');
   document.getElementById('showInfo').innerHTML=`Đang hiển thị <b>${nodes.length}</b> thẻ · ${Object.keys(rowY).length} đời trên sơ đồ.`;
   // lines
   let path='';
